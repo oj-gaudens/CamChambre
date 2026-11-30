@@ -6,17 +6,18 @@
 #   ./add-service.sh list
 #
 # Variables utiles : CADDYFILE (chemin du Caddyfile), DOMAIN (lan), TS_IP,
-# CADDY_CONTAINER (caddy).
+# CADDY_CONTAINER (caddy), DOCKER_CMD (docker, ou "sudo docker").
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CADDYFILE="${CADDYFILE:-$HERE/Caddyfile}"
 DOMAIN="${DOMAIN:-lan}"
 CONTAINER="${CADDY_CONTAINER:-caddy}"
+DOCKER_CMD="${DOCKER_CMD:-docker}"
 TS_IP="${TS_IP:-$(tailscale ip -4 2>/dev/null | head -n1 || true)}"
 
 usage() {
-  sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
   exit 1
 }
 
@@ -33,12 +34,12 @@ has_block() {
 }
 
 reload_caddy() {
-  if command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "$CONTAINER"; then
-    docker restart "$CONTAINER" >/dev/null
+  if $DOCKER_CMD ps --format '{{.Names}}' 2>/dev/null | grep -qx "$CONTAINER"; then
+    $DOCKER_CMD restart "$CONTAINER" >/dev/null
     echo "Caddy redemarre."
     return 0
   fi
-  echo "Conteneur '$CONTAINER' introuvable : redemarre Caddy toi-meme (docker restart $CONTAINER)."
+  echo "Conteneur '$CONTAINER' introuvable : redemarre Caddy toi-meme ($DOCKER_CMD restart $CONTAINER)."
   return 1
 }
 

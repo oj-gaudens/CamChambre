@@ -11,7 +11,7 @@ services:
     group_add:
       - video
     ports:
-      # Par defaut uniquement en local. setup.sh met ici l'IP Tailscale.
+      # Par defaut uniquement en local. install.sh met ici l'IP Tailscale.
       - "${BIND_IP:-127.0.0.1}:8085:8085"
     volumes:
       - ./snapshots:/app/snapshots

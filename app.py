@@ -14,13 +14,11 @@ MIN_AREA  = int(os.getenv("MIN_AREA", "1200"))   # sensibilite (plus petit = plu
 COOLDOWN  = int(os.getenv("COOLDOWN", "60"))     # secondes entre 2 notifications
 CAPTURE_COOLDOWN = int(os.getenv("CAPTURE_COOLDOWN", "10"))  # secondes entre 2 photos/enregistrements
 CONFIRM   = int(os.getenv("CONFIRM_FRAMES", "2"))# frames consecutives avec mouvement
-TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN", "")
-TELEGRAM_CHAT_IDS = [c.strip() for c in os.getenv("TELEGRAM_CHAT_IDS", "").split(",") if c.strip()]
 SNAP_DIR  = os.path.join(os.path.dirname(os.path.abspath(__file__)), "snapshots")
 os.makedirs(SNAP_DIR, exist_ok=True)
 
 if len(PASSWORD) < 8 or PASSWORD.lower() in ("changeme", "password", "motdepasse", "azerty123"):
-    sys.exit("CAM_PASS manquant ou trop faible (8 caracteres minimum). Lance ./setup.sh pour generer le fichier .env")
+    sys.exit("CAM_PASS manquant ou trop faible (8 caracteres minimum). Lance ./install.sh pour generer le fichier .env")
 
 app = Flask(__name__)
 state = {"jpeg": None, "armed": True, "motion": False, "face": False,
@@ -62,18 +60,6 @@ def supabase_save(name, jpeg_bytes, msg, face):
             print("[supabase] erreur:", e)
         time.sleep(3)
 
-def telegram_send(text):
-    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_IDS:
-        return
-    for cid in TELEGRAM_CHAT_IDS:
-        try:
-            r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
-                              data={"chat_id": cid, "text": text}, timeout=20)
-            if not r.ok:
-                print("[telegram]", r.status_code, r.text)
-        except Exception as e:
-            print("[telegram] erreur:", e)
-
 def dashboard_url():
     try:
         ref = SUPABASE_URL.split("//")[1].split(".")[0]
@@ -100,7 +86,6 @@ def notify(frame, face, push):
                 "Click": dashboard_url()})
         except Exception as e:
             print("[ntfy] erreur:", e)
-        telegram_send(texte)
     with lock:
         state["last_alert_txt"] = f"{datetime.datetime.now():%d/%m %H:%M:%S} - {msg}" + (" (notif)" if push else "")
 
