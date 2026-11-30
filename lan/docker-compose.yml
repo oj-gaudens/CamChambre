@@ -1,0 +1,26 @@
+# DNS prive (dnsmasq) + reverse proxy (Caddy) pour les noms en .lan
+# Les deux tournent en network_mode host : dnsmasq ecoute sur l'IP Tailscale,
+# Caddy sur le port 80 de cette meme IP.
+services:
+  dns-lan:
+    build: ./dnsmasq
+    container_name: dns-lan
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      - TS_IP=${TS_IP}
+      - DOMAIN=${DOMAIN:-lan}
+
+  caddy:
+    image: caddy:2
+    container_name: caddy
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

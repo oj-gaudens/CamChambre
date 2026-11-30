@@ -1,0 +1,6 @@
+# Un bloc par service. Les blocs sont ajoutes par add-service.sh, par exemple :
+#
+# http://camerachambre.lan {
+#     bind 100.x.y.z
+#     reverse_proxy 100.x.y.z:8085
+# }
