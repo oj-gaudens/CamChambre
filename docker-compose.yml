@@ -1,0 +1,33 @@
+services:
+  camchambre:
+    build: .
+    container_name: camchambre
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - NTFY_URL=http://ntfy:80/${NTFY_TOPIC:-chambre}
+    devices:
+      - "/dev/video${CAM_INDEX:-0}:/dev/video${CAM_INDEX:-0}"
+    group_add:
+      - video
+    ports:
+      # Par defaut uniquement en local. setup.sh met ici l'IP Tailscale.
+      - "${BIND_IP:-127.0.0.1}:8085:8085"
+    volumes:
+      - ./snapshots:/app/snapshots
+    depends_on:
+      - ntfy
+
+  ntfy:
+    image: binwiederhier/ntfy
+    container_name: ntfy
+    command: serve
+    restart: unless-stopped
+    environment:
+      - NTFY_BASE_URL=${NTFY_BASE_URL:-http://127.0.0.1:8090}
+      # Vide par defaut. https://ntfy.sh = livraison instantanee sur iPhone (voir README).
+      - NTFY_UPSTREAM_BASE_URL=${NTFY_UPSTREAM_BASE_URL:-}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:8090:80"
+    volumes:
+      - ./ntfy-cache:/var/cache/ntfy
